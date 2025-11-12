@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce Home</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-blue-600 text-white p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">E-Shop</h1>
+    <div class="flex space-x-4" id="nav-links">
+      <!-- Navbar links will be injected here -->
+    </div>
+  </nav>
+
+  <!-- Products -->
+  <section class="p-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="product-grid">
+    <!-- Products will load here -->
+  </section>
+
+  <script>
+  // -------------------------------
+  // Products Data
+  // -------------------------------
+const products = [
+  { id: 1, name: "Wireless Earbuds", price: 1299, image: "https://images.unsplash.com/photo-1580894894516-5e9f1f98c9e4?auto=format&fit=crop&w=150&q=80" },
+  { id: 2, name: "Smart Watch", price: 2499, image: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=150&q=80" },
+  { id: 3, name: "Bluetooth Speaker", price: 1999, image: "https://images.unsplash.com/photo-1589911839141-dae3ed66db34?auto=format&fit=crop&w=150&q=80" },
+  { id: 4, name: "Nike Sneakers", price: 4999, image: "https://images.unsplash.com/photo-1600185364685-3ffbaf6e48b1?auto=format&fit=crop&w=150&q=80" },
+  { id: 5, name: "Backpack", price: 999, image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80" },
+  { id: 6, name: "Gaming Mouse", price: 899, image: "https://images.unsplash.com/photo-1593642634367-d91a135587b5?auto=format&fit=crop&w=150&q=80" },
+  { id: 7, name: "Laptop Stand", price: 799, image: "https://images.unsplash.com/photo-1612831664034-c0cbbf44261d?auto=format&fit=crop&w=150&q=80" },
+  { id: 8, name: "Smartphone Case", price: 499, image: "https://images.unsplash.com/photo-1598970434795-0c54fe7c0642?auto=format&fit=crop&w=150&q=80" },
+  { id: 9, name: "USB Type-C Cable", price: 299, image: "https://images.unsplash.com/photo-1586953208448-1271d3dc91f7?auto=format&fit=crop&w=150&q=80" },
+  { id: 10, name: "Wireless Keyboard", price: 1499, image: "https://images.unsplash.com/photo-1603791440384-56cd371ee9a7?auto=format&fit=crop&w=150&q=80" },
+  { id: 11, name: "LED Desk Lamp", price: 899, image: "https://images.unsplash.com/photo-1582719478250-7a4878d3c5d4?auto=format&fit=crop&w=150&q=80" },
+  { id: 12, name: "Noise Cancelling Headphones", price: 3499, image: "https://images.unsplash.com/photo-1594812403190-5509b8022121?auto=format&fit=crop&w=150&q=80" },
+  { id: 13, name: "External Hard Drive", price: 5499, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=150&q=80" },
+  { id: 14, name: "Portable Charger", price: 1299, image: "https://images.unsplash.com/photo-1574180045827-681f8a1a9622?auto=format&fit=crop&w=150&q=80" },
+  { id: 15, name: "Wireless Mouse", price: 699, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=150&q=80" },
+  { id: 16, name: "Fitness Tracker", price: 2999, image: "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=150&q=80" },
+  { id: 17, name: "HD Webcam", price: 1999, image: "https://images.unsplash.com/photo-1581092795363-76f0fc421da6?auto=format&fit=crop&w=150&q=80" },
+  { id: 18, name: "Bluetooth Adapter", price: 499, image: "https://images.unsplash.com/photo-1603398938378-0c0a0d1d8c02?auto=format&fit=crop&w=150&q=80" },
+  { id: 19, name: "Mini Tripod", price: 599, image: "https://images.unsplash.com/photo-1586447880214-1e93b0df5b6d?auto=format&fit=crop&w=150&q=80" },
+  { id: 20, name: "Wireless Charger", price: 999, image: "https://images.unsplash.com/photo-1611078485002-1c6e6d8a0938?auto=format&fit=crop&w=150&q=80" },
+];
+
+
+  // -------------------------------
+  // Load Navbar Dynamically
+  // -------------------------------
+  function loadNavbar() {
+    const nav = document.getElementById("nav-links");
+    const token = localStorage.getItem("token");
+    const email = localStorage.getItem("email");
+
+    if (token && email) {
+      nav.innerHTML = `
+        <span>Welcome, ${email}</span>
+        <a href="cart.html" class="hover:underline">Cart (<span id="cart-count">0</span>)</a>
+        <a href="#" onclick="logout()" class="hover:underline">Logout</a>
+      `;
+      updateCartCount();
+    } else {
+      nav.innerHTML = `
+        <a href="login.html" class="hover:underline">Login</a>
+        <a href="register.html" class="hover:underline">Register</a>
+      `;
+    }
+  }
+
+  // -------------------------------
+  // Load Products
+  // -------------------------------
+  function loadProducts() {
+    const section = document.getElementById("product-grid");
+    section.innerHTML = products.map(p => `
+      <div class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition">
+        <img src="${p.image}" class="w-full h-40 object-cover rounded" alt="${p.name}">
+        <h3 class="text-lg font-semibold mt-2">${p.name}</h3>
+        <p class="text-gray-700 mb-2">₹${p.price}</p>
+        <button onclick="addToCart(${p.id})"
+                class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+          Add to Cart
+        </button>
+      </div>
+    `).join("");
+  }
+
+  // -------------------------------
+  // Add to Cart
+  // -------------------------------
+  function addToCart(id) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login first to add products to cart!");
+      window.location.href = "login.html";
+      return;
+    }
+
+    const product = products.find(p => p.id === id);
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const existing = cart.find(item => item.id === id);
+
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({ ...product, quantity: 1 });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartCount();
+    alert(`${product.name} added to cart!`);
+  }
+
+  // -------------------------------
+  // Update Cart Count
+  // -------------------------------
+  function updateCartCount() {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const countEl = document.getElementById("cart-count");
+    if (countEl) countEl.innerText = total;
+  }
+
+  // -------------------------------
+  // Logout
+  // -------------------------------
+  function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    localStorage.removeItem("cart");
+    loadNavbar();
+    alert("Logged out!");
+  }
+
+  // -------------------------------
+  // Initialize Page
+  // -------------------------------
+  window.onload = function() {
+    loadNavbar();    // Always load navbar based on login
+    loadProducts();  // Always show products
+    updateCartCount();
+  };
+  </script>
+</body>
+</html>
+
